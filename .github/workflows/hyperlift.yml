@@ -1,0 +1,41 @@
+name: Hyperlift - construction et test Docker
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Vérifier le cours
+        run: |
+          node --check hyperlift.cjs
+          for script in dist/*.js; do node --check "$script"; done
+      - name: Construire le Dockerfile de la racine
+        run: docker build --tag atlas-maths:test .
+      - name: Tester le port standard et un port personnalisé
+        run: |
+          set -euo pipefail
+          for port in 8080 9137; do
+            opts=()
+            if [ "$port" = 9137 ]; then opts=(-e APPLICATION_PORT=9137 -e PORT=8181); fi
+            id=$(docker run -d -p "127.0.0.1:18080:$port" "${opts[@]}" atlas-maths:test)
+            trap 'docker logs "$id"; docker rm -f "$id"' EXIT
+            base=http://127.0.0.1:18080
+            curl --retry 8 --retry-all-errors --retry-delay 1 -fsS "$base/healthz" | grep -F 'atlas-maths'
+            curl -fsS "$base/" | grep -q 'sujets.js'
+            for file in sujets.js parcours.js blanc.js app.js atlas.css atlas.svg atelier.svg; do curl -fsS "$base/$file" | cmp - "dist/$file"; done
+            test "$(curl -s -o /dev/null -w '%{http_code}' "$base/.openai/hosting.json")" = 404
+            docker exec "$id" node hyperlift.cjs --healthcheck
+            docker exec "$id" sh -c 'test "$(id -u)" != 0 && test ! -e /app/.openai/hosting.json'
+            docker logs "$id"
+            docker stop "$id"
+            docker rm "$id"
+            trap - EXIT
+          done

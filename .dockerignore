@@ -1,0 +1,5 @@
+**
+!Dockerfile
+!hyperlift.cjs
+!dist/
+!dist/**
