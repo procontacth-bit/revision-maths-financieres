@@ -22,10 +22,10 @@ const original=[
  Q(5,'Une rente annuelle','Sujet inédit · 6','Une rente perpétuelle de 1 200 € par an est évaluée à 6 %. Donne sa valeur immédiate, sa valeur si elle est différée de quatre années, puis sa valeur si elle est anticipée de trois mois.',[
  A('Immédiate',20000,'1 200 ÷ 0,06.'),A('Différée',20000/1.06**4,'20 000 ÷ 1,06^4.'),A('Anticipée',20000*1.06**.25,'20 000 × 1,06^(3/12).')],'Les trois mois représentent un quart d’année.'),
  Q(6,'Reconstituer une dette','Sujet inédit · 7','Un prêt est remboursé en dix annuités constantes de 7 770,27 €. Le premier amortissement est de 4 770,27 € et le quatrième de '+f(4770.27*1.05**3)+' €. Arrondis le taux au centième de point. Complète les deux premières lignes du tableau puis calcule le dernier amortissement.',[
- T('Taux',.05,'(M4 ÷ M1)^(1/3) − 1. Les rangs 1 et 4 sont séparés de trois intervalles.'),
+ T('Taux',.05,'Le quatrième amortissement divisé par le premier, puis la puissance 1/3 : (5 522,18 ÷ 4 770,27)^(1/3) − 1. Les rangs 1 et 4 sont séparés de trois intervalles.'),
  A('Intérêt 1',3000,'7 770,27 − 4 770,27.'),
  A('Capital initial',60000,'3 000 ÷ 0,05.'),
  A('Intérêt 2',(60000-4770.27)*.05,'Après la première année il reste 55 229,73 €. Multiplie ce solde par 0,05.'),
- A('Amortissement 2',4770.27*1.05,'7 770,27 − intérêt 2. Vérifie aussi avec M1 × 1,05.'),
+ A('Amortissement 2',4770.27*1.05,'7 770,27 − intérêt 2. Vérifie aussi avec le premier amortissement × 1,05.'),
  A('Dernier amortissement',7770.27/1.05,'7 770,27 ÷ 1,05.')],'La dernière annuité rembourse tout le solde restant et l’intérêt de la dernière année.')];
 exams.push({name:'Le sujet blanc inédit',desc:'La trame la plus plausible à travailler, avec de nouveaux chiffres. Ce n’est pas une prédiction du prochain énoncé.',min:90,qs:original});
